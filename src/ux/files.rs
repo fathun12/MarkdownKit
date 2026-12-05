@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use rfd::{AsyncFileDialog, AsyncMessageDialog, MessageButtons, MessageDialogResult, MessageLevel};
 
-use super::convert;
+use super::convert::{self, Ocr};
 
 #[derive(Debug, Clone)]
 pub enum FileError {
@@ -52,6 +52,29 @@ pub async fn confirm_discard() -> bool {
     matches!(answer, MessageDialogResult::Yes)
 }
 
+#[derive(Debug, Clone, Copy)]
+pub enum CloseChoice {
+    Save,
+    Discard,
+    Cancel,
+}
+
+pub async fn confirm_close() -> CloseChoice {
+    let answer = AsyncMessageDialog::new()
+        .set_level(MessageLevel::Warning)
+        .set_title("Perubahan belum disimpan")
+        .set_description("Simpan perubahan sebelum keluar?")
+        .set_buttons(MessageButtons::YesNoCancel)
+        .show()
+        .await;
+
+    match answer {
+        MessageDialogResult::Yes => CloseChoice::Save,
+        MessageDialogResult::No => CloseChoice::Discard,
+        _ => CloseChoice::Cancel,
+    }
+}
+
 pub async fn pick_import() -> Result<PathBuf, FileError> {
     let handle = AsyncFileDialog::new()
         .add_filter("Dokumen dan gambar", convert::EXTENSIONS)
@@ -61,8 +84,8 @@ pub async fn pick_import() -> Result<PathBuf, FileError> {
     Ok(handle.path().to_path_buf())
 }
 
-pub async fn convert_file(path: PathBuf) -> Result<String, FileError> {
-    tokio::task::spawn_blocking(move || convert::to_markdown(&path))
+pub async fn convert_file(path: PathBuf, engine: Ocr) -> Result<String, FileError> {
+    tokio::task::spawn_blocking(move || convert::to_markdown(&path, engine))
         .await
         .map_err(|e| FileError::Io(e.to_string()))?
         .map_err(FileError::Io)

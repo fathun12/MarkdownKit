@@ -1,6 +1,7 @@
 mod docx;
 mod html;
 mod ocr;
+mod paddle;
 mod pdf;
 mod pptx;
 mod util;
@@ -18,8 +19,14 @@ pub const EXTENSIONS: &[&str] = &[
     "docx", "pptx", "xlsx", "html", "htm", "pdf", "png", "jpg", "jpeg", "bmp", "tif", "tiff",
 ];
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Ocr {
+    Windows,
+    Paddle,
+}
+
 /// Pintu masuk tunggal: pilih converter berdasarkan ekstensi file.
-pub fn to_markdown(path: &Path) -> Result<String, String> {
+pub fn to_markdown(path: &Path, engine: Ocr) -> Result<String, String> {
     let ext = path
         .extension()
         .and_then(|e| e.to_str())
@@ -31,8 +38,11 @@ pub fn to_markdown(path: &Path) -> Result<String, String> {
         "pptx" => pptx::convert(&mut open_zip(path)?),
         "xlsx" => xlsx::convert(&mut open_zip(path)?),
         "html" | "htm" => html::convert(path),
-        "pdf" => pdf::convert(path),
-        "png" | "jpg" | "jpeg" | "bmp" | "tif" | "tiff" => ocr::image(path),
+        "pdf" => pdf::convert(path, engine),
+        "png" | "jpg" | "jpeg" | "bmp" | "tif" | "tiff" => match engine {
+            Ocr::Windows => ocr::image(path),
+            Ocr::Paddle => paddle::image(path),
+        },
         other => Err(format!("Format .{other} belum didukung")),
     }
 }

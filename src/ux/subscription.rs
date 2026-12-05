@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use iced::keyboard::{self, Event, Key};
-use iced::{time, Subscription};
+use iced::{time, window, Subscription};
 
 use super::message::Message;
 use super::state::State;
@@ -10,7 +10,10 @@ const AUTOSAVE: Duration = Duration::from_secs(30);
 const TICK: Duration = Duration::from_millis(100);
 
 pub fn subscription(state: &State) -> Subscription<Message> {
-    let mut subs = vec![keyboard::listen().filter_map(shortcut)];
+    let mut subs = vec![
+        keyboard::listen().filter_map(shortcut),
+        window::close_requests().map(|_| Message::CloseRequested),
+    ];
 
     if state.dirty && state.path.is_some() {
         subs.push(time::every(AUTOSAVE).map(|_| Message::Save));

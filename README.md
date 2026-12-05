@@ -1,5 +1,7 @@
 # MarkdownKit
 
+[English](README.en.md)
+
 Editor Markdown yang ringan, bersih, dan cepat. Ditulis dengan Rust dan [iced](https://iced.rs), tanpa browser tertanam.
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
@@ -41,19 +43,19 @@ Batasan yang perlu diketahui:
 - Gambar tidak ikut diimpor.
 - Daftar bernomor di DOCX menjadi daftar berpoin.
 - Struktur PDF ditebak dari tata letak, jadi hasilnya terbaik pada dokumen yang rapi. Tabel di PDF tidak dijamin terbaca.
-- OCR memakai mesin bawaan Windows dan butuh paket bahasa OCR terpasang. Windows tidak menyediakan OCR bahasa Indonesia, tetapi mesin Inggris tetap membaca huruf Latin. Hasilnya paragraf polos tanpa heading atau tabel.
+- Ada dua mesin OCR, dipilih lewat tombol **OCR**. Windows OCR butuh paket bahasa OCR terpasang. PaddleOCR mengunduh model saat pertama dipakai. Hasil keduanya teks polos tanpa heading atau tabel.
 
 ## Memulai
 
 ### Prasyarat
 
-- [Rust](https://rustup.rs) 1.85 atau lebih baru (edition 2024)
+- [Rust](https://rustup.rs) 1.95 atau lebih baru
 - Windows: [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) dengan workload C++
 
 ### Menjalankan
 
 ```powershell
-git clone https://github.com/<username>/MarkdownKit.git
+git clone https://github.com/fathun12/MarkdownKit.git
 cd MarkdownKit
 cargo run --release
 ```

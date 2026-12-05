@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use iced::widget::{markdown, text_editor};
 
-use super::files::FileError;
+use super::files::{CloseChoice, FileError};
 use super::state::ViewMode;
 
 /// Aksi yang menimpa isi editor, sehingga perlu konfirmasi jika ada perubahan.
@@ -29,4 +29,11 @@ pub enum Message {
     Tick,
     CopyMarkdown,
     LinkClicked(markdown::Uri),
+    CloseRequested,
+    CloseAnswered(CloseChoice),
+    CloseSaved(Result<PathBuf, FileError>),
+    PreviewScrolled(f32, f32),
+    ChunkMeasured(usize, f32),
+    JumpTo(usize),
+    ToggleOcr,
 }

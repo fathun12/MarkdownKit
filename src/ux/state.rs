@@ -6,6 +6,7 @@ use iced::widget::{markdown, text_editor};
 const PREVIEW_DELAY: Duration = Duration::from_millis(300);
 const FLASH: Duration = Duration::from_millis(1500);
 
+use super::convert::Ocr;
 use super::files::FileError;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -27,6 +28,11 @@ pub struct State {
     pub copied_until: Option<Instant>,
     pub saved_until: Option<Instant>,
     pub busy: bool,
+    pub closing: bool,
+    pub preview_scroll: f32,
+    pub preview_height: f32,
+    pub chunk_heights: Vec<Option<f32>>,
+    pub ocr: Ocr,
 }
 
 impl State {
@@ -43,6 +49,11 @@ impl State {
             copied_until: None,
             saved_until: None,
             busy: false,
+            closing: false,
+            preview_scroll: 0.0,
+            preview_height: 2000.0,
+            chunk_heights: Vec::new(),
+            ocr: Ocr::Windows,
         }
     }
 
@@ -78,6 +89,13 @@ impl State {
     pub fn position(&self) -> String {
         let line = self.editor.cursor().position.line + 1;
         format!("Baris {line} / {}", self.editor.line_count())
+    }
+
+    pub fn measure_chunk(&mut self, index: usize, height: f32) {
+        if index >= self.chunk_heights.len() {
+            self.chunk_heights.resize(index + 1, None);
+        }
+        self.chunk_heights[index] = Some(height);
     }
 
     pub fn flash_copied(&mut self) {

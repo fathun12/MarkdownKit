@@ -12,5 +12,6 @@ fn main() -> iced::Result {
         .theme(ui::theme::theme)
         .window_size(ui::theme::WINDOW)
         .centered()
+        .exit_on_close_request(false)
         .run()
 }

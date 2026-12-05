@@ -1,4 +1,4 @@
-pub use imp::{image, pdf};
+pub use imp::{image, pdf, png_pages};
 
 #[cfg(windows)]
 mod imp {
@@ -9,7 +9,7 @@ mod imp {
     use windows::Globalization::Language;
     use windows::Graphics::Imaging::{BitmapAlphaMode, BitmapDecoder, BitmapPixelFormat};
     use windows::Media::Ocr::{OcrEngine, OcrResult};
-    use windows::Storage::Streams::{IRandomAccessStream, InMemoryRandomAccessStream};
+    use windows::Storage::Streams::{DataReader, IRandomAccessStream, InMemoryRandomAccessStream};
     use windows::Storage::{FileAccessMode, StorageFile};
     use windows::Win32::System::WinRT::{RoInitialize, RO_INIT_MULTITHREADED};
 
@@ -32,26 +32,52 @@ mod imp {
         init();
         let engine = engine()?;
         let run = || -> windows::core::Result<String> {
-            let file = StorageFile::GetFileFromPathAsync(&hstring(path))?.get()?;
-            let document = PdfDocument::LoadFromFileAsync(&file)?.get()?;
-            let options = PdfPageRenderOptions::new()?;
-            options.SetDestinationWidth(PDF_WIDTH)?;
+            let mut texts = Vec::new();
+            for stream in pages(path)? {
+                let text = recognize(&engine, &stream)?;
+                if !text.trim().is_empty() {
+                    texts.push(text);
+                }
+            }
+            Ok(texts.join("\n\n"))
+        };
+        non_empty(run().map_err(|e| e.to_string())?)
+    }
 
-            let mut pages = Vec::new();
-            for index in 0..document.PageCount()? {
+    /// Halaman PDF sebagai byte PNG, untuk mesin OCR di luar Windows.
+    pub fn png_pages(path: &Path) -> Result<Vec<Vec<u8>>, String> {
+        init();
+        let run = || -> windows::core::Result<Vec<Vec<u8>>> {
+            pages(path)?
+                .iter()
+                .map(|stream| {
+                    let size = stream.Size()? as u32;
+                    let reader = DataReader::CreateDataReader(&stream.GetInputStreamAt(0)?)?;
+                    reader.LoadAsync(size)?.get()?;
+                    let mut bytes = vec![0; size as usize];
+                    reader.ReadBytes(&mut bytes)?;
+                    Ok(bytes)
+                })
+                .collect()
+        };
+        run().map_err(|e| e.to_string())
+    }
+
+    fn pages(path: &Path) -> windows::core::Result<Vec<IRandomAccessStream>> {
+        let file = StorageFile::GetFileFromPathAsync(&hstring(path))?.get()?;
+        let document = PdfDocument::LoadFromFileAsync(&file)?.get()?;
+        let options = PdfPageRenderOptions::new()?;
+        options.SetDestinationWidth(PDF_WIDTH)?;
+
+        (0..document.PageCount()?)
+            .map(|index| {
                 let page = document.GetPage(index)?;
                 let stream: IRandomAccessStream = InMemoryRandomAccessStream::new()?.cast()?;
                 page.RenderWithOptionsToStreamAsync(&stream, &options)?.get()?;
                 stream.Seek(0)?;
-
-                let text = recognize(&engine, &stream)?;
-                if !text.trim().is_empty() {
-                    pages.push(text);
-                }
-            }
-            Ok(pages.join("\n\n"))
-        };
-        non_empty(run().map_err(|e| e.to_string())?)
+                Ok(stream)
+            })
+            .collect()
     }
 
     /// Thread pool tokio tidak menginisialisasi WinRT sendiri.
@@ -125,6 +151,10 @@ mod imp {
     }
 
     pub fn pdf(_: &Path) -> Result<String, String> {
+        Err(UNSUPPORTED.to_string())
+    }
+
+    pub fn png_pages(_: &Path) -> Result<Vec<Vec<u8>>, String> {
         Err(UNSUPPORTED.to_string())
     }
 }

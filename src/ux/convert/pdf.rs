@@ -1,10 +1,10 @@
 use std::path::Path;
 
-use super::ocr;
+use super::{ocr, paddle, Ocr};
 use pdf_oxide::converters::ConversionOptions;
 use pdf_oxide::PdfDocument;
 
-pub fn convert(path: &Path) -> Result<String, String> {
+pub fn convert(path: &Path, engine: Ocr) -> Result<String, String> {
     let doc = PdfDocument::open(path).map_err(|e| e.to_string())?;
     let pages = doc.page_count().map_err(|e| e.to_string())?;
     let options = ConversionOptions::default();
@@ -22,7 +22,10 @@ pub fn convert(path: &Path) -> Result<String, String> {
     }
 
     if out.is_empty() {
-        return ocr::pdf(path);
+        return match engine {
+            Ocr::Windows => ocr::pdf(path),
+            Ocr::Paddle => paddle::pdf(path),
+        };
     }
     Ok(out)
 }

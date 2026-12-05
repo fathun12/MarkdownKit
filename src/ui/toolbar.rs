@@ -3,6 +3,7 @@ use iced::{Center, Element, Fill};
 
 use super::controls::{action, action_if, mode};
 use super::theme;
+use crate::ux::convert::Ocr;
 use crate::ux::message::Message;
 use crate::ux::state::{State, ViewMode};
 
@@ -12,6 +13,13 @@ pub fn view(state: &State) -> Element<'_, Message> {
         action_if("Simpan", Message::Save, state.dirty || state.path.is_none()),
         action("Simpan sebagai", Message::SaveAs),
         action_if("Impor", Message::Import, !state.busy),
+        action(
+            match state.ocr {
+                Ocr::Windows => "OCR: Windows",
+                Ocr::Paddle => "OCR: Paddle",
+            },
+            Message::ToggleOcr,
+        ),
     ]
     .spacing(theme::SPACING_SM);
 

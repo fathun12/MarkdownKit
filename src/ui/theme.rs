@@ -1,5 +1,5 @@
 use iced::theme::Palette;
-use iced::widget::{button, container, text, text_editor};
+use iced::widget::{button, container, slider, text, text_editor};
 use iced::{color, Background, Border, Color, Font, Size, Theme};
 
 use crate::ux::state::State;
@@ -16,6 +16,12 @@ pub const RADIUS: f32 = 5.0;
 pub const BUTTON_PAD: [f32; 2] = [3.0, 10.0];
 pub const BAR_PAD: [f32; 2] = [4.0, 8.0];
 pub const PANE_PAD: f32 = 24.0;
+pub const PREVIEW_CHUNK: usize = 20;
+pub const PREVIEW_CHUNK_ESTIMATE: f32 = 800.0;
+pub const PREVIEW_OVERSCAN: f32 = 1000.0;
+pub const PREVIEW_GAP: f32 = 14.0;
+pub const SCROLL_WIDTH: f32 = 10.0;
+pub const SCROLL_THUMB: u16 = 32;
 pub const ICON_SIZE: f32 = 16.0;
 pub const ICON_SHEET: f32 = 11.0;
 pub const ICON_LINE: f32 = 1.5;
@@ -154,6 +160,34 @@ pub fn editor(theme: &Theme, status: text_editor::Status) -> text_editor::Style 
         background: Background::Color(iced::Color::TRANSPARENT),
         border: Border::default(),
         ..text_editor::default(theme, status)
+    }
+}
+
+// ---------- Scrollbar editor ----------
+pub fn scrollbar(theme: &Theme, status: slider::Status) -> slider::Style {
+    let p = theme.extended_palette();
+    let track = Background::Color(p.background.weak.color);
+    let strength = if status == slider::Status::Active { 0.5 } else { 0.9 };
+
+    slider::Style {
+        rail: slider::Rail {
+            backgrounds: (track, track),
+            width: SCROLL_WIDTH,
+            border: Border::default(),
+        },
+        handle: slider::Handle {
+            shape: slider::HandleShape::Rectangle {
+                width: SCROLL_THUMB,
+                border_radius: RADIUS.into(),
+            },
+            background: Background::Color(mix(
+                p.background.weak.color,
+                p.background.strong.color,
+                strength,
+            )),
+            border_width: 0.0,
+            border_color: Color::TRANSPARENT,
+        },
     }
 }
 
