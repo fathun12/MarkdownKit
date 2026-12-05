@@ -63,8 +63,9 @@ pub fn theme(state: &State) -> Theme {
 
 // ---------- Container ----------
 pub fn bar(theme: &Theme) -> container::Style {
+    let p = theme.palette();
     container::Style {
-        background: Some(Background::Color(theme.extended_palette().background.weak.color)),
+        background: Some(Background::Color(mix(p.background, p.text, 0.04))),
         ..container::Style::default()
     }
 }
