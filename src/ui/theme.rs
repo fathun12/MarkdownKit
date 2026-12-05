@@ -1,5 +1,6 @@
 use iced::theme::Palette;
-use iced::widget::{button, container, slider, text, text_editor};
+use iced::widget::overlay::menu;
+use iced::widget::{button, container, pick_list, slider, text, text_editor};
 use iced::{color, Background, Border, Color, Font, Size, Theme};
 
 use crate::ux::state::State;
@@ -81,8 +82,9 @@ pub fn pane_alt(theme: &Theme) -> container::Style {
 
 // ---------- Teks ----------
 pub fn muted(theme: &Theme) -> text::Style {
+    let p = theme.extended_palette();
     text::Style {
-        color: Some(theme.extended_palette().background.strong.color),
+        color: Some(mix(p.background.base.text, p.background.weak.color, 0.3)),
     }
 }
 
@@ -160,6 +162,36 @@ pub fn editor(theme: &Theme, status: text_editor::Status) -> text_editor::Style 
         background: Background::Color(iced::Color::TRANSPARENT),
         border: Border::default(),
         ..text_editor::default(theme, status)
+    }
+}
+
+// ---------- Dropdown ----------
+pub fn dropdown(theme: &Theme, status: pick_list::Status) -> pick_list::Style {
+    let p = theme.extended_palette();
+    let background = match status {
+        pick_list::Status::Active => Color::TRANSPARENT,
+        _ => mix(p.background.weak.color, p.background.strong.color, 0.45),
+    };
+
+    pick_list::Style {
+        background: Background::Color(background),
+        text_color: p.background.base.text,
+        handle_color: p.background.base.text,
+        border: Border::default().rounded(RADIUS),
+        ..pick_list::default(theme, status)
+    }
+}
+
+pub fn dropdown_menu(theme: &Theme) -> menu::Style {
+    let p = theme.extended_palette();
+    menu::Style {
+        background: Background::Color(p.background.base.color),
+        border: Border {
+            color: p.background.strong.color,
+            width: 1.0,
+            radius: RADIUS.into(),
+        },
+        ..menu::default(theme)
     }
 }
 

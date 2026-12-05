@@ -1,4 +1,4 @@
-use iced::widget::{container, row};
+use iced::widget::{container, pick_list, row};
 use iced::{Center, Element, Fill};
 
 use super::controls::{action, action_if, mode};
@@ -13,13 +13,11 @@ pub fn view(state: &State) -> Element<'_, Message> {
         action_if("Simpan", Message::Save, state.dirty || state.path.is_none()),
         action("Simpan sebagai", Message::SaveAs),
         action_if("Impor", Message::Import, !state.busy),
-        action(
-            match state.ocr {
-                Ocr::Windows => "OCR: Windows",
-                Ocr::Paddle => "OCR: Paddle",
-            },
-            Message::ToggleOcr,
-        ),
+        pick_list(Ocr::ALL, Some(state.ocr), Message::SetOcr)
+            .text_size(theme::TEXT_TOOL)
+            .padding(theme::BUTTON_PAD)
+            .style(theme::dropdown)
+            .menu_style(theme::dropdown_menu),
     ]
     .spacing(theme::SPACING_SM);
 

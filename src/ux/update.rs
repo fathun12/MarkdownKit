@@ -1,7 +1,6 @@
 use iced::widget::text_editor::{Cursor, Position};
 use iced::{clipboard, Task};
 
-use super::convert::Ocr;
 use super::files::{self, CloseChoice};
 use super::message::{Intent, Message};
 use super::state::State;
@@ -107,12 +106,7 @@ pub fn update(state: &mut State, message: Message) -> Task<Message> {
             position: Position { line, column: 0 },
             selection: None,
         }),
-        Message::ToggleOcr => {
-            state.ocr = match state.ocr {
-                Ocr::Windows => Ocr::Paddle,
-                Ocr::Paddle => Ocr::Windows,
-            }
-        }
+        Message::SetOcr(engine) => state.ocr = engine,
     }
     Task::none()
 }

@@ -2,6 +2,7 @@ use std::path::PathBuf;
 
 use iced::widget::{markdown, text_editor};
 
+use super::convert::Ocr;
 use super::files::{CloseChoice, FileError};
 use super::state::ViewMode;
 
@@ -35,5 +36,5 @@ pub enum Message {
     PreviewScrolled(f32, f32),
     ChunkMeasured(usize, f32),
     JumpTo(usize),
-    ToggleOcr,
+    SetOcr(Ocr),
 }

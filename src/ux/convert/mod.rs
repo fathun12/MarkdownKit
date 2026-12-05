@@ -25,6 +25,19 @@ pub enum Ocr {
     Paddle,
 }
 
+impl Ocr {
+    pub const ALL: &[Ocr] = &[Ocr::Windows, Ocr::Paddle];
+}
+
+impl std::fmt::Display for Ocr {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Ocr::Windows => "OCR: Windows",
+            Ocr::Paddle => "OCR: Paddle",
+        })
+    }
+}
+
 /// Pintu masuk tunggal: pilih converter berdasarkan ekstensi file.
 pub fn to_markdown(path: &Path, engine: Ocr) -> Result<String, String> {
     let ext = path
